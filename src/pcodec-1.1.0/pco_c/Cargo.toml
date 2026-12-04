@@ -1,0 +1,13 @@
+[package]
+name = "cpcodec"
+version = "0.0.0"
+edition = "2021"
+
+[lib]
+name = "cpcodec"
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+half = { workspace = true, features = ["std"] }
+libc = { workspace = true }
+pco = { workspace = true }
