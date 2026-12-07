@@ -8,7 +8,9 @@ Authors@R: c(
 Description: Wraps the 'pcodec' library and exposes functions to efficiently
     compress and decompress numeric vectors using the 'pcodec' library.
 License: MIT + file LICENSE
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
+Suggests: testthat (>= 3.0.0)
 SystemRequirements: Cargo (Rust) for building the vendored pcodec library
+Config/testthat/edition: 3
