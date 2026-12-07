@@ -1,0 +1,37 @@
+# Vendored pcodec (Apache-2.0) Rust workspace: build the cpcodec crate into a
+# staticlib and link it into the package shared object. Requires cargo (Rust)
+# on PATH. Overrides: CARGO=...  PCO_RUSTFLAGS=... (empty disables SIMD)
+#
+# Note: R runs a plain `make` with no goal, so the first target is the
+# default -- it must be $(SHLIB), and all variables it references must be
+# defined before it (make expands target lines at parse time).
+
+PCO_DIR    = $(shell pwd)/pcodec-1.1.0
+PCO_TARGET = $(PCO_DIR)/target/release
+CARGO      ?= cargo
+PCO_LIB    = $(PCO_TARGET)/libcpcodec.a
+
+# Enable the SIMD pcodec wants on x86-64 (mirrors the vendored workspace's
+# own .cargo/config.toml, which cargo does not read from this directory).
+# Passed via --config so cargo fingerprints it in the build cache.
+ifeq ($(filter x86_64 amd64,$(shell uname -m)),)
+PCO_RUSTFLAGS ?=
+else
+PCO_RUSTFLAGS ?= -C target-feature=+bmi1,+bmi2,+lzcnt,+avx2
+endif
+
+PKG_CPPFLAGS = -I$(PCO_DIR)/pco_c/include
+# Link the static archive by full path so the C API symbols are baked into
+# rpcodec.so (cargo also emits a cdylib; -lcpcodec would pick that up instead).
+PKG_LIBS    += $(PCO_LIB) -lpthread -ldl -lm -lgcc_s
+
+$(SHLIB): $(PCO_LIB)
+
+$(PCO_LIB):
+	$(CARGO) build --release --manifest-path $(PCO_DIR)/pco_c/Cargo.toml \
+	  --package cpcodec \
+	  $(if $(PCO_RUSTFLAGS),--config 'build.rustflags="$(PCO_RUSTFLAGS)"')
+
+clean:
+	rm -f $(SHLIB) *.o $(PCO_LIB)
+	rm -rf $(PCO_DIR)/target
