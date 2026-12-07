@@ -1,0 +1,14 @@
+Package: rpcodec
+Title: Efficient Compression and Decompression of Numeric Vectors via the 'pcodec' Library
+Version: 0.0.0.9000
+Authors@R: c(
+    person("Hugo", "Gruson", email = "hugo.gruson+R@normalesup.org", role = c("aut", "cre", "cph")),
+    person(given = "pcodec authors", role = "cph", comment = "Bundled pcodc library")
+  )
+Description: Wraps the 'pcodec' library and exposes functions to efficiently
+    compress and decompress numeric vectors using the 'pcodec' library.
+License: MIT + file LICENSE
+Config/roxygen2/version: 8.1.1
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+SystemRequirements: Cargo (Rust) for building the vendored pcodec library
