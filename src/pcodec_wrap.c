@@ -1,10 +1,12 @@
 #include <R.h>
 #include <Rinternals.h>
-#include <math.h>
 #include <stdint.h>
-#include <string.h>
 
 #include "cpcodec.h"
+
+/* rpcodec's own archive inspection (not part of the vendored pcodec);
+ * see pco_peek.c, compiled alongside this file. */
+unsigned char pco_peek_dtype(const uint8_t *compressed, size_t len);
 
 static void check_pco(PcoError e) {
   switch (e) {
@@ -24,9 +26,10 @@ static void check_pco(PcoError e) {
  *
  * Compression is limited to the two dtypes R has native vector types
  * for (i32/integer, f64/double) -- see pco_compress. Decompression
- * supports every pco dtype except f16; for the non-native ones the
- * data must be converted from a temporary buffer with the dtype's
- * native layout (see the decode helpers below).
+ * supports every pco dtype except f16; the dtype is auto-detected from
+ * the archive (the file stores it -- see pco_decompress). For the
+ * non-native dtypes the data must be converted from a temporary buffer
+ * with the dtype's native layout (see the decode helpers below).
  * ------------------------------------------------------------------ */
 
 #define DT_INT 0
@@ -34,35 +37,36 @@ static void check_pco(PcoError e) {
 #define DT_FLOAT 2
 
 typedef struct {
-  const char *name;
   unsigned char pco_dtype;
   size_t elsize;
   int kind;
 } dtype_info;
 
+/* One entry per supported pco type code (f16 omitted: no R-side path). */
 static const dtype_info dtypes[] = {
-  {"i32", PCO_TYPE_I32, 4, DT_INT},
-  {"f64", PCO_TYPE_F64, 8, DT_FLOAT},
-  {"u8", PCO_TYPE_U8, 1, DT_UINT},
-  {"i8", PCO_TYPE_I8, 1, DT_INT},
-  {"u16", PCO_TYPE_U16, 2, DT_UINT},
-  {"i16", PCO_TYPE_I16, 2, DT_INT},
-  {"u32", PCO_TYPE_U32, 4, DT_UINT},
-  {"f32", PCO_TYPE_F32, 4, DT_FLOAT},
-  {"u64", PCO_TYPE_U64, 8, DT_UINT},
-  {"i64", PCO_TYPE_I64, 8, DT_INT},
+  {PCO_TYPE_I32, 4, DT_INT},
+  {PCO_TYPE_F64, 8, DT_FLOAT},
+  {PCO_TYPE_U8, 1, DT_UINT},
+  {PCO_TYPE_I8, 1, DT_INT},
+  {PCO_TYPE_U16, 2, DT_UINT},
+  {PCO_TYPE_I16, 2, DT_INT},
+  {PCO_TYPE_U32, 4, DT_UINT},
+  {PCO_TYPE_F32, 4, DT_FLOAT},
+  {PCO_TYPE_U64, 8, DT_UINT},
+  {PCO_TYPE_I64, 8, DT_INT},
 };
 
 static const int n_dtypes = (int)(sizeof(dtypes) / sizeof(dtypes[0]));
 
-static const dtype_info *lookup_dtype(SEXP dtype) {
-  const char *name = CHAR(STRING_ELT(dtype, 0));
+/* Map a pco type code (as stored in the archive) to its table entry.
+ * f16 (PCO_TYPE_F16) has no R-side path, so it is intentionally absent. */
+static const dtype_info *dtype_from_code(unsigned char code) {
   for (int i = 0; i < n_dtypes; ++i) {
-    if (strcmp(name, dtypes[i].name) == 0) {
+    if (dtypes[i].pco_dtype == code) {
       return &dtypes[i];
     }
   }
-  Rf_error("pco: unsupported dtype '%s'", name);
+  Rf_error("pco: the archive's dtype is not supported (f16 is not supported on the R side)");
 }
 
 /* ------------------------------------------------------------------ *
@@ -157,21 +161,18 @@ static SEXP convert(const void *buf, size_t n, const dtype_info *di) {
   return out;
 }
 
-/* Compression is limited to i32/f64: the R vector has exactly the
- * layout pco expects, so the dtype only selects the pco code. */
-static unsigned char parse_compression_dtype(SEXP dtype) {
-  const char *name = CHAR(STRING_ELT(dtype, 0));
-  if (strcmp(name, "i32") == 0) {
-    return PCO_TYPE_I32;
+SEXP pco_compress(SEXP x, SEXP level) {
+  unsigned char pco_dtype;
+  switch (TYPEOF(x)) {
+  case INTSXP:
+    pco_dtype = PCO_TYPE_I32;
+    break;
+  case REALSXP:
+    pco_dtype = PCO_TYPE_F64;
+    break;
+  default:
+    Rf_error("pco: unsupported R type");
   }
-  if (strcmp(name, "f64") == 0) {
-    return PCO_TYPE_F64;
-  }
-  Rf_error("pco: compression only supports dtype 'i32' or 'f64' (got '%s')", name);
-}
-
-SEXP pco_compress(SEXP x, SEXP dtype, SEXP level) {
-  unsigned char pco_dtype = parse_compression_dtype(dtype);
 
   size_t n_elem = (size_t)xlength(x);
   size_t bound = pco_standalone_guarantee_file_size(n_elem, pco_dtype);
@@ -196,10 +197,17 @@ SEXP pco_compress(SEXP x, SEXP dtype, SEXP level) {
   return out;
 }
 
-SEXP pco_decompress(SEXP compressed, SEXP dtype, SEXP n) {
-  const dtype_info *di = lookup_dtype(dtype);
-
+SEXP pco_decompress(SEXP compressed, SEXP n) {
   size_t n_elem = (size_t)INTEGER(n)[0];
+  if (n_elem == 0) {
+    return R_NilValue; /* empty archive: dtype is irrelevant */
+  }
+
+  unsigned char code = pco_peek_dtype(RAW(compressed), (size_t)xlength(compressed));
+  if (code == 0) {
+    Rf_error("pco: not a valid pco archive (corrupt input?)");
+  }
+  const dtype_info *di = dtype_from_code(code);
 
   /* For i32/f64 the R vector matches pco's layout, so decompress
    * straight into it; everything else goes through a temp buffer. */
@@ -237,8 +245,8 @@ SEXP pco_decompress(SEXP compressed, SEXP dtype, SEXP n) {
 }
 
 static const R_CallMethodDef callMethods[] = {
-  {"pcodec_compress", (DL_FUNC)&pco_compress, 3},
-  {"pcodec_decompress", (DL_FUNC)&pco_decompress, 3},
+  {"pcodec_compress", (DL_FUNC)&pco_compress, 2},
+  {"pcodec_decompress", (DL_FUNC)&pco_decompress, 2},
   {NULL, NULL, 0}
 };
 
