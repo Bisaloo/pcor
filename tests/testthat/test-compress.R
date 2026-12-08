@@ -36,6 +36,8 @@ test_that("dtype/type mismatches are rejected", {
 })
 
 test_that("only R-native dtypes can be compressed", {
+  # compression takes R vectors straight to pco, so it only supports the
+  # dtypes R has native vector types for; everything else errors
   for (dtype in c(
     "u8",
     "i8",
@@ -48,6 +50,7 @@ test_that("only R-native dtypes can be compressed", {
     "f32"
   )) {
     expect_error(pco_compress(1:3, dtype = dtype))
+    expect_error(pco_compress(as.numeric(1:3), dtype = dtype))
   }
 })
 
@@ -57,9 +60,12 @@ test_that("level must be a single integer in 0-12", {
   expect_error(pco_compress(1:3, "i32", level = 8.5))
 })
 
-test_that("defaults round-trip (i32, level 8)", {
+test_that("defaults round-trip (dtype inferred, level 8)", {
   # pco does not guarantee byte-identical output across calls, so check the
   # round trip rather than byte equality.
-  x <- 1:10
-  expect_identical(pco_decompress(pco_compress(x), "i32", length(x)), x)
+  xi <- 1L:10
+  expect_identical(pco_decompress(pco_compress(xi), "i32", length(xi)), xi)
+
+  xd <- c(1.5, 2.75, pi)
+  expect_identical(pco_decompress(pco_compress(xd), "f64", length(xd)), xd)
 })

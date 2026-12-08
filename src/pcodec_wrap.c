@@ -1,5 +1,7 @@
 #include <R.h>
 #include <Rinternals.h>
+#include <math.h>
+#include <stdint.h>
 #include <string.h>
 
 #include "cpcodec.h"
@@ -17,24 +19,159 @@ static void check_pco(PcoError e) {
   }
 }
 
-/* The POC supports exactly the two dtypes R has native vector types for:
- * i32 (integer) and f64 (double). */
-static int parse_dtype(SEXP dtype, unsigned char *pco_dtype) {
+/* ------------------------------------------------------------------ *
+ * dtype table
+ *
+ * Compression is limited to the two dtypes R has native vector types
+ * for (i32/integer, f64/double) -- see pco_compress. Decompression
+ * supports every pco dtype except f16; for the non-native ones the
+ * data must be converted from a temporary buffer with the dtype's
+ * native layout (see the decode helpers below).
+ * ------------------------------------------------------------------ */
+
+#define DT_INT 0
+#define DT_UINT 1
+#define DT_FLOAT 2
+
+typedef struct {
+  const char *name;
+  unsigned char pco_dtype;
+  size_t elsize;
+  int kind;
+} dtype_info;
+
+static const dtype_info dtypes[] = {
+  {"i32", PCO_TYPE_I32, 4, DT_INT},
+  {"f64", PCO_TYPE_F64, 8, DT_FLOAT},
+  {"u8", PCO_TYPE_U8, 1, DT_UINT},
+  {"i8", PCO_TYPE_I8, 1, DT_INT},
+  {"u16", PCO_TYPE_U16, 2, DT_UINT},
+  {"i16", PCO_TYPE_I16, 2, DT_INT},
+  {"u32", PCO_TYPE_U32, 4, DT_UINT},
+  {"f32", PCO_TYPE_F32, 4, DT_FLOAT},
+  {"u64", PCO_TYPE_U64, 8, DT_UINT},
+  {"i64", PCO_TYPE_I64, 8, DT_INT},
+};
+
+static const int n_dtypes = (int)(sizeof(dtypes) / sizeof(dtypes[0]));
+
+static const dtype_info *lookup_dtype(SEXP dtype) {
+  const char *name = CHAR(STRING_ELT(dtype, 0));
+  for (int i = 0; i < n_dtypes; ++i) {
+    if (strcmp(name, dtypes[i].name) == 0) {
+      return &dtypes[i];
+    }
+  }
+  Rf_error("pco: unsupported dtype '%s'", name);
+}
+
+/* ------------------------------------------------------------------ *
+ * Decoding: pco writes into a native-layout buffer; for i32 and f64
+ * that buffer IS the returned R vector. For every other dtype it is a
+ * temporary buffer, converted element by element: integral dtypes come
+ * back as R `integer` when every value fits, otherwise as `double`.
+ * ------------------------------------------------------------------ */
+
+static double decode_elem(const void *buf, size_t i, unsigned char pco_dtype) {
+  switch (pco_dtype) {
+  case PCO_TYPE_U8:
+    return (double)((const uint8_t *)buf)[i];
+  case PCO_TYPE_I8:
+    return (double)((const int8_t *)buf)[i];
+  case PCO_TYPE_U16:
+    return (double)((const uint16_t *)buf)[i];
+  case PCO_TYPE_I16:
+    return (double)((const int16_t *)buf)[i];
+  case PCO_TYPE_U32:
+    return (double)((const uint32_t *)buf)[i];
+  case PCO_TYPE_I64:
+    return (double)((const int64_t *)buf)[i];
+  case PCO_TYPE_U64:
+    return (double)((const uint64_t *)buf)[i]; /* correctly rounded */
+  case PCO_TYPE_F32:
+    return (double)((const float *)buf)[i];
+  default:
+    Rf_error("pco: internal error, unhandled dtype %u", pco_dtype);
+  }
+}
+
+/* Whether the values in the native-layout buffer all fit an R integer.
+ * Only called for integral dtypes (floats always decode to double). */
+static int fits_int32(const void *buf, size_t n, unsigned char pco_dtype) {
+  switch (pco_dtype) {
+  case PCO_TYPE_I8:
+  case PCO_TYPE_U8:
+  case PCO_TYPE_I16:
+  case PCO_TYPE_U16:
+    return 1; /* always within INT range */
+  case PCO_TYPE_U32: {
+    const uint32_t *b = buf;
+    for (size_t i = 0; i < n; ++i) {
+      if ((int64_t)b[i] > INT_MAX) {
+        return 0;
+      }
+    }
+    return 1;
+  }
+  case PCO_TYPE_I64: {
+    const int64_t *b = buf;
+    for (size_t i = 0; i < n; ++i) {
+      if (b[i] < INT_MIN || b[i] > INT_MAX) {
+        return 0;
+      }
+    }
+    return 1;
+  }
+  case PCO_TYPE_U64: {
+    const uint64_t *b = buf;
+    for (size_t i = 0; i < n; ++i) {
+      if (b[i] > (uint64_t)INT_MAX) {
+        return 0;
+      }
+    }
+    return 1;
+  }
+  default:
+    return 0;
+  }
+}
+
+/* Convert the native-layout buffer into a freshly allocated R vector:
+ * R `integer` when every value fits in 32 bits (floats become
+ * `double`), otherwise `double`. */
+static SEXP convert(const void *buf, size_t n, const dtype_info *di) {
+  int as_int = di->kind != DT_FLOAT && fits_int32(buf, n, di->pco_dtype);
+  SEXP out = PROTECT(allocVector(as_int ? INTSXP : REALSXP, (R_xlen_t)n));
+  if (as_int) {
+    int *dst = INTEGER(out);
+    for (size_t i = 0; i < n; ++i) {
+      dst[i] = (int)decode_elem(buf, i, di->pco_dtype);
+    }
+  } else {
+    double *dst = REAL(out);
+    for (size_t i = 0; i < n; ++i) {
+      dst[i] = decode_elem(buf, i, di->pco_dtype);
+    }
+  }
+  UNPROTECT(1);
+  return out;
+}
+
+/* Compression is limited to i32/f64: the R vector has exactly the
+ * layout pco expects, so the dtype only selects the pco code. */
+static unsigned char parse_compression_dtype(SEXP dtype) {
   const char *name = CHAR(STRING_ELT(dtype, 0));
   if (strcmp(name, "i32") == 0) {
-    *pco_dtype = PCO_TYPE_I32;
-    return 1;
+    return PCO_TYPE_I32;
   }
   if (strcmp(name, "f64") == 0) {
-    *pco_dtype = PCO_TYPE_F64;
-    return 1;
+    return PCO_TYPE_F64;
   }
-  Rf_error("pco: unsupported dtype '%s' (expected 'i32' or 'f64')", name);
+  Rf_error("pco: compression only supports dtype 'i32' or 'f64' (got '%s')", name);
 }
 
 SEXP pco_compress(SEXP x, SEXP dtype, SEXP level) {
-  unsigned char pco_dtype;
-  parse_dtype(dtype, &pco_dtype);
+  unsigned char pco_dtype = parse_compression_dtype(dtype);
 
   size_t n_elem = (size_t)xlength(x);
   size_t bound = pco_standalone_guarantee_file_size(n_elem, pco_dtype);
@@ -59,30 +196,43 @@ SEXP pco_compress(SEXP x, SEXP dtype, SEXP level) {
   return out;
 }
 
-/* Decompress directly into the R vector: INTEGER and REAL match the native
- * i32/f64 layout pco writes, so no intermediate buffer or per-element
- * conversion is needed. */
 SEXP pco_decompress(SEXP compressed, SEXP dtype, SEXP n) {
-  unsigned char pco_dtype;
-  parse_dtype(dtype, &pco_dtype);
+  const dtype_info *di = lookup_dtype(dtype);
 
   size_t n_elem = (size_t)INTEGER(n)[0];
 
-  int is_int = pco_dtype == PCO_TYPE_I32;
-
-  SEXP out = PROTECT(allocVector(is_int ? INTSXP : REALSXP, (R_xlen_t)n_elem));
-  void *buf = is_int ? (void *)INTEGER(out) : (void *)REAL(out);
+  /* For i32/f64 the R vector matches pco's layout, so decompress
+   * straight into it; everything else goes through a temp buffer. */
+  int native = di->pco_dtype == PCO_TYPE_I32 || di->pco_dtype == PCO_TYPE_F64;
+  SEXP out = NULL;
+  void *buf;
+  int n_protect = 0;
+  if (native) {
+    out = PROTECT(allocVector(di->kind == DT_INT ? INTSXP : REALSXP, (R_xlen_t)n_elem));
+    n_protect = 1;
+    if (di->kind == DT_INT) {
+      buf = (void *)INTEGER(out);
+    } else {
+      buf = (void *)REAL(out);
+    }
+  } else {
+    buf = R_alloc(n_elem * di->elsize, 1);
+  }
 
   size_t n_written = 0;
 
-  PcoError e = pco_standalone_simple_decompress_into(RAW(compressed), (size_t)xlength(compressed), pco_dtype, buf, n_elem, &n_written);
+  PcoError e = pco_standalone_simple_decompress_into(RAW(compressed), (size_t)xlength(compressed), di->pco_dtype, buf, n_elem, &n_written);
   check_pco(e);
 
   if (n_written != n_elem) {
     Rf_error("pco: expected %zu elements, got %zu", n_elem, n_written);
   }
 
-  UNPROTECT(1);
+  if (!native) {
+    out = convert(buf, n_elem, di);
+  }
+
+  UNPROTECT(n_protect);
   return out;
 }
 
