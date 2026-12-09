@@ -1,0 +1,10 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+src/pcodec-1.1.0/target/
+src/pcodec-1.1.0/.cargo-ok
+src/*.o
+src/*.so
+src/Makevars.done
+src/Makevars.win
