@@ -1,4 +1,4 @@
-#' @useDynLib rpcodec, .registration = TRUE
+#' @useDynLib rpco, .registration = TRUE
 #' @keywords internal
 NULL
 

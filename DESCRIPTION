@@ -1,4 +1,4 @@
-Package: rpcodec
+Package: rpco
 Title: Efficient Compression and Decompression of Numeric Vectors via the 'pcodec' Library
 Version: 0.0.0.9000
 Authors@R: c(
