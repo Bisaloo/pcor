@@ -1,10 +1,9 @@
 #!/usr/bin/env Rscript
-# Check for the Rust toolchain (cargo + rustc) on Windows. The vendored
-# pcodec workspace (src/pcodec-1.1.0, Apache-2.0) is built by cargo at
-# install time -- see src/Makevars.win.
+# Check for the Rust toolchain (cargo + rustc) on Windows.
 
 # The pco crate requires Rust 1.87.0 (rust-version in its Cargo.toml).
 pcRustMin <- "1.87.0"
+
 # Rustup installs land in %USERPROFILE%\\.cargo\bin, which may not be on PATH.
 extra <- file.path(Sys.getenv("USERPROFILE"), ".cargo", "bin")
 if (dir.exists(extra)) Sys.setenv(PATH = paste(extra, Sys.getenv("PATH"), sep = .Platform$path.sep))

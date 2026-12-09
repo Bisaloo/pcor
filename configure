@@ -1,15 +1,10 @@
 #!/bin/sh
-# Check for the Rust toolchain (cargo + rustc). The vendored pcodec
-# workspace (src/pcodec-1.1.0, Apache-2.0) is built by cargo at install
-# time -- see src/Makevars.
+# Check for the Rust toolchain (cargo + rustc).
 
-# The pco crate requires Rust 1.87.0 (rust-version in its Cargo.toml);
-# declare it explicitly so an older toolchain is rejected with a clear
-# message instead of an obscure cargo error.
+# The pco crate requires Rust 1.87.0 (rust-version in its Cargo.toml)
 PCO_RUST_MIN="1.87.0"
 
-# The CRAN check farm uses system toolchains; rustup installs land in
-# ~/.cargo/bin and often are not on PATH.
+# Common location for Rust toolchain
 PATH="$HOME/.cargo/bin:$PATH"
 export PATH
 

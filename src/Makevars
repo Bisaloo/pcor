@@ -3,9 +3,8 @@ PCO_TARGET  = $(PCO_DIR)/target/release
 CARGO       ?= cargo
 PCO_LIB     = $(PCO_TARGET)/libcpcodec.a
 
-# Enable the SIMD pcodec wants on x86-64 (mirrors the vendored workspace's
-# own .cargo/config.toml, which cargo does not read from this directory).
-# Passed via --config so cargo fingerprints it in the build cache.
+# Enable configuration options from
+# https://docs.rs/pco/latest/pco/#compilation-notes
 ifneq ($(filter x86_64 amd64,$(shell uname -m)),)
 PCO_RUSTFLAGS ?= -C target-feature=+bmi1,+bmi2,+lzcnt,+avx2
 endif
