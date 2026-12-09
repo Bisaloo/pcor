@@ -1,4 +1,4 @@
 library(testthat)
-library(rpcodec)
+library(rpco)
 
-test_check("rpcodec")
+test_check("rpco")
