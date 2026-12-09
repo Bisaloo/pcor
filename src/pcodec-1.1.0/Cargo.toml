@@ -5,12 +5,7 @@ members = [
   "better_io",
   "dtype_dispatch",
   "pco",
-  "pco_c",
-  "pco_cli",
-  "pco_java/src/main/rust",
-  "pco_python",
-  "quantile-compression/ffi",
-  "quantile-compression/q_compress",
+  "pco_c"
 ]
 
 exclude = [
