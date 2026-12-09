@@ -12,5 +12,5 @@ Config/roxygen2/version: 8.1.2
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Suggests: testthat (>= 3.0.0)
-SystemRequirements: Cargo (Rust) for building the vendored pcodec library
+SystemRequirements: Cargo (Rust's package manager), rustc (>= 1.87)
 Config/testthat/edition: 3

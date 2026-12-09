@@ -1,0 +1,66 @@
+#!/bin/sh
+# Check for the Rust toolchain (cargo + rustc). The vendored pcodec
+# workspace (src/pcodec-1.1.0, Apache-2.0) is built by cargo at install
+# time -- see src/Makevars.
+
+# The pco crate requires Rust 1.87.0 (rust-version in its Cargo.toml);
+# declare it explicitly so an older toolchain is rejected with a clear
+# message instead of an obscure cargo error.
+PCO_RUST_MIN="1.87.0"
+
+# The CRAN check farm uses system toolchains; rustup installs land in
+# ~/.cargo/bin and often are not on PATH.
+PATH="$HOME/.cargo/bin:$PATH"
+export PATH
+
+CARGO_BIN="$(command -v cargo || true)"
+RUSTC_BIN="$(command -v rustc || true)"
+
+have_rust=0
+if [ -n "$CARGO_BIN" ] && [ -n "$RUSTC_BIN" ]; then
+  CARGO_VERSION="$("$CARGO_BIN" --version 2>/dev/null | sed -n 's/^cargo \([0-9][0-9.]*\).*/\1/p')"
+  RUSTC_VERSION="$("$RUSTC_BIN" --version 2>/dev/null | sed -n 's/^rustc \([0-9][0-9.]*\).*/\1/p')"
+  # Report before compilation, as R does for C/C++/Fortran compilers.
+  echo "using cargo: $CARGO_BIN ($CARGO_VERSION)"
+  echo "using rustc: $RUSTC_BIN ($RUSTC_VERSION)"
+  case "$RUSTC_VERSION" in
+  '') echo "WARNING: could not parse the rustc version (got: '$("$RUSTC_BIN" --version 2>/dev/null)')" ;;
+  *)
+    if ! printf '%s\n%s\n' "$PCO_RUST_MIN" "$RUSTC_VERSION" \
+        | sort -c -V 2>/dev/null; then
+      echo "ERROR: rustc $RUSTC_VERSION is older than the $PCO_RUST_MIN required by the vendored pco crate." >&2
+    else
+      have_rust=1
+    fi
+    ;;
+  esac
+fi
+
+if [ "$have_rust" != "1" ]; then
+  if [ -n "$CARGO_BIN" ] || [ -n "$RUSTC_BIN" ]; then
+    cat >&2 <<EOF
+ERROR: a Rust toolchain of at least $PCO_RUST_MIN is required to build
+rpcodec (cargo: ${CARGO_BIN:-not found}, rustc: ${RUSTC_BIN:-not found}).
+EOF
+  else
+    cat >&2 <<EOF
+ERROR: cargo and rustc (a Rust toolchain of at least $PCO_RUST_MIN) are
+required to build rpcodec, but neither was found on PATH or in
+~/.cargo/bin.
+
+Install Rust, either from your distribution (e.g. 'apt-get install
+cargo rustc', 'dnf install cargo', 'brew install rustup') or via rustup
+from https://rustup.rs/.
+
+If cargo and rustc are installed but not on PATH (e.g. an rustup install
+with a non-default profile), rerun the installation with the toolchain
+directory added to PATH.
+EOF
+  fi
+  # Do not create src/Makevars.done: src/Makevars's $(PCO_LIB) rule checks
+  # for it, and its absence fails the build with a clear error.
+  exit 0
+fi
+
+echo "Rust toolchain check passed (cargo $CARGO_VERSION, rustc $RUSTC_VERSION)."
+touch src/Makevars.done
