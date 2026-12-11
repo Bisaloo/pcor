@@ -66,7 +66,7 @@ static const dtype_info *dtype_from_code(unsigned char code) {
       return &dtypes[i];
     }
   }
-  Rf_error("pco: the archive's dtype is not supported (f16 is not supported on the R side)");
+  Rf_error("pco: the archive's dtype is not supported");
 }
 
 /* ------------------------------------------------------------------ *
@@ -232,13 +232,14 @@ SEXP pco_decompress(SEXP compressed, SEXP n) {
   PcoError e = pco_standalone_simple_decompress_into(RAW(compressed), (size_t)xlength(compressed), di->pco_dtype, buf, n_elem, &n_written);
   check_pco(e);
 
-  if (n_written != n_elem) {
-    Rf_error("pco: expected %zu elements, got %zu", n_elem, n_written);
+  if (n_written < n_elem) {
+    n_elem = n_written;
   }
 
   if (!native) {
     out = convert(buf, n_elem, di);
   }
+  out = xlengthgets(out, (R_xlen_t)n_elem);
 
   UNPROTECT(n_protect);
   return out;

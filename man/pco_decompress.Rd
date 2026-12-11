@@ -4,17 +4,18 @@
 \alias{pco_decompress}
 \title{Decompress bytes produced by \code{\link[=pco_compress]{pco_compress()}}}
 \usage{
-pco_decompress(compressed, n)
+pco_decompress(compressed, n = 1L)
 }
 \arguments{
 \item{compressed}{A raw vector from \code{\link[=pco_compress]{pco_compress()}}, or any standalone
 pco archive.}
 
-\item{n}{Length of the original vector.}
+\item{n}{numeric. The (maximal) number of records to be read. You can use an
+over-estimate here, but not too large as storage is reserved for \code{n} items.}
 }
 \value{
-An R \code{integer} vector of length \code{n} when the data fits R's
-32-bit integers, otherwise a \code{double} vector.
+An R \code{integer} vector of length \code{n} when the origin data was
+of int type AND fits R's 32-bit integers. Otherwise a \code{double} vector.
 }
 \description{
 Decompress bytes produced by \code{\link[=pco_compress]{pco_compress()}}

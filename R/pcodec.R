@@ -1,7 +1,3 @@
-#' @useDynLib rpco, .registration = TRUE
-#' @keywords internal
-NULL
-
 #' Compress a numeric vector with pcodec
 #'
 #' @param x A numeric vector (`integer` or `double`), without any `NA`s
@@ -30,18 +26,19 @@ pco_compress <- function(x, level = 8L) {
 #'
 #' @param compressed A raw vector from [pco_compress()], or any standalone
 #'   pco archive.
-#' @param n Length of the original vector.
+#' @param n numeric. The (maximal) number of records to be read. You can use an
+#'   over-estimate here, but not too large as storage is reserved for `n` items.
 #'
-#' @returns An R `integer` vector of length `n` when the data fits R's
-#'   32-bit integers, otherwise a `double` vector.
-#'
+#' @returns An R `integer` vector of length `n` when the origin data was
+#'   of int type AND fits R's 32-bit integers. Otherwise a `double` vector.
 #' @export
 #'
 #' @examples
 #' x <- c(3L, 5L, 2L, 10L, 15L)
 #' comp <- pco_compress(x)
 #' pco_decompress(comp, n = length(x))
-pco_decompress <- function(compressed, n) {
+pco_decompress <- function(compressed, n = 1L) {
+  # n is using `readBin()` convention
   if (!is.raw(compressed)) {
     stop("compressed must be raw", call. = FALSE)
   }
