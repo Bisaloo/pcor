@@ -9,13 +9,6 @@ untar(
   files = file.path(
     "pcodec-1.1.0",
     c(
-      "better_io",
-      "dtype_dispatch",
-      "pco/src",
-      "pco/build.rs",
-      "pco/Cargo.toml",
-      "pco/public-api.txt",
-      "pco/README.md",
       "pco_c/include",
       "pco_c/src",
       "pco_c/Cargo.toml",

@@ -9,3 +9,5 @@ src/*.so
 src/Makevars.done
 src/Makevars.win
 src/Makevars
+src/.cargo/
+src/pcodec-1.1.0/vendor/
