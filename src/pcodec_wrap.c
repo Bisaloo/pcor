@@ -33,8 +33,7 @@ static void check_pco(PcoError e) {
  * ------------------------------------------------------------------ */
 
 #define DT_INT 0
-#define DT_UINT 1
-#define DT_FLOAT 2
+#define DT_FLOAT 1
 
 typedef struct {
   unsigned char pco_dtype;
@@ -46,13 +45,13 @@ typedef struct {
 static const dtype_info dtypes[] = {
   {PCO_TYPE_I32, 4, DT_INT},
   {PCO_TYPE_F64, 8, DT_FLOAT},
-  {PCO_TYPE_U8, 1, DT_UINT},
+  {PCO_TYPE_U8, 1, DT_INT},
   {PCO_TYPE_I8, 1, DT_INT},
-  {PCO_TYPE_U16, 2, DT_UINT},
+  {PCO_TYPE_U16, 2, DT_INT},
   {PCO_TYPE_I16, 2, DT_INT},
-  {PCO_TYPE_U32, 4, DT_UINT},
+  {PCO_TYPE_U32, 4, DT_INT},
   {PCO_TYPE_F32, 4, DT_FLOAT},
-  {PCO_TYPE_U64, 8, DT_UINT},
+  {PCO_TYPE_U64, 8, DT_INT},
   {PCO_TYPE_I64, 8, DT_INT},
 };
 
