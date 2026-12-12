@@ -189,7 +189,7 @@ SEXP pco_compress(SEXP x, SEXP level) {
   check_pco(e);
 
   if (n_written < bound) {
-    Rf_xlengthgets(out, (R_xlen_t)n_written);
+    out = Rf_xlengthgets(out, (R_xlen_t)n_written);
   }
 
   UNPROTECT(1);
@@ -238,7 +238,7 @@ SEXP pco_decompress(SEXP compressed, SEXP n) {
   if (!native) {
     out = convert(buf, n_elem, di);
   }
-  out = xlengthgets(out, (R_xlen_t)n_elem);
+  out = Rf_xlengthgets(out, (R_xlen_t)n_elem);
 
   UNPROTECT(n_protect);
   return out;
