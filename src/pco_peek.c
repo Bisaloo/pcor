@@ -10,6 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+// TODO: Eventually open an issue to request this being included in pco_c
 unsigned char pco_peek_dtype(const uint8_t *src, size_t len) {
   return len < 6 ? 0 : src[5];
 }
