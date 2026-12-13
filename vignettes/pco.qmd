@@ -1,20 +1,17 @@
 ---
 title: "pco"
-output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{pco}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
+knitr:
+  opts_chunk:
+    collapse: true
+    comment: '#>'
 ---
 
-```{r, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>"
-)
-```
-
-```{r setup}
+```{r}
+#| label: setup
 library(rpco)
 ```
 
@@ -36,17 +33,21 @@ head(p)
 head(z)
 ```
 
-```{r, eval = requireNamespace("lobstr", quietly = TRUE)}
+```{r}
+#| eval: !expr requireNamespace("lobstr", quietly = TRUE)
 lobstr::obj_size(p)
 lobstr::obj_size(z)
 ```
 
-```{r, eval = requireNamespace("bench", quietly = TRUE)}
+```{r}
+#| eval: !expr requireNamespace("bench", quietly = TRUE)
 bench::mark(
   pco = pco_decompress(pco_compress(a), n = length(a)),
   mem = readBin(
-    memDecompress(memCompress(writeBin(a, raw()), "zstd")), "integer", 
+    memDecompress(memCompress(writeBin(a, raw()), "zstd")),
+    "integer", 
     n = length(a)
-  )
+  ),
+  iterations = 1e2
 )
 ```

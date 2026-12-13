@@ -2,3 +2,6 @@
 ^[.]?air[.]toml$
 ^\.vscode$
 ^src/Makevars$
+^README\.qmd$
+^vignettes/\.quarto$
+^vignettes/*_files$
