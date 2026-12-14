@@ -14,7 +14,14 @@ vectors to compressed raw vectors, via the ‘pcodec’ Rust crate.
 
 ## Installation
 
-You can install the development version of pcor like so:
+To install the stable version of this package (from CRAN, once
+released), you can use:
+
+``` r
+install.packages("pcor")
+```
+
+You can also install the development version from GitHub:
 
 ``` r
 if (!requireNamespace("pak", quietly = TRUE)) {
