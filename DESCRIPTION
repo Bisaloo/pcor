@@ -1,6 +1,6 @@
 Package: pcor
 Title: Efficient Compression and Decompression of Numeric Vectors via the 'pcodec' Library
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R: c(
     person("Hugo", "Gruson", email = "hugo.gruson+R@normalesup.org", role = c("aut", "cre", "cph")),
     person(given = "pcodec authors", role = "cph", comment = "Bundled pcodec library")
