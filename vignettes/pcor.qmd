@@ -1,0 +1,110 @@
+---
+title: "Getting started with the pcor package"
+vignette: >
+  %\VignetteIndexEntry{Getting started with the pcor package}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+knitr:
+  opts_chunk:
+    collapse: true
+    comment: '#>'
+---
+
+The pcor package wraps the 'pcodec' Rust crate for efficient compression and decompression of numeric vectors.
+
+```{r}
+#| label: setup
+library(pcor)
+```
+
+## Efficient Compression and Decompression
+
+Let's jump right into an example to see how efficient it is before explaining how it is so efficient.
+
+For this, we generate a large numeric vector of random integers, with some repeated values.
+
+```{r}
+set.seed(20261212)
+a <- sample(1:1000, 1e6, replace = T)
+```
+
+The base R approach to compress this vector would be to first convert it to a raw vector using `writeBin()` and then compress it using `memCompress()`:
+
+```{r}
+z <- memCompress(writeBin(a, raw()), "zstd")
+is.raw(z)
+head(z)
+```
+
+With the rpco package, the compression is done using the `pco_compress()` function, directly on the numeric vector, without the need to first convert it to a raw vector:
+
+```{r}
+p <- pco_compress(a)
+is.raw(p)
+head(p)
+```
+
+We can already observe one aspect of pcodec efficiency: the size of the compressed object is smaller compared to the base R approach. This indicates that pcodec can achieve better compression ratios for numeric vectors.
+
+```{r}
+length(z)
+length(p)
+length(p) < length(z)
+```
+
+In both cases, the compressed object is smaller than the original numeric vector, highlighting the effectiveness of compression:
+
+- zstd compression ratio: `r length(z) / length(a)`
+- pcodec compression ratio: `r length(p) / length(a)`
+
+The original numeric vector can be recovered in both cases since zstd and pcodec are both lossless compression algorithms.
+
+```{r}
+identical(readBin(memDecompress(z), "integer", n = length(a)), a)
+identical(pco_decompress(p, n = length(a)), a)
+```
+
+One other aspect of efficiency is the speed of compression and decompression, which we can benchmark using the `bench` package.
+
+```{r}
+#| eval: !expr requireNamespace("bench", quietly = TRUE)
+bench::mark(
+  pco = pco_decompress(pco_compress(a), n = length(a)),
+  mem = readBin(
+    memDecompress(memCompress(writeBin(a, raw()), "zstd")),
+    "integer", 
+    n = length(a)
+  ),
+  iterations = 1e2
+)
+```
+
+We see that pcodec is generally faster than the base R approach using zstd compression for a roundtrip of compression and decompression.
+
+Overall, on this example, we observe that pcodec is both more space-efficient and faster for compression and decompression of numeric vectors compared to the base R approach using zstd compression.
+
+## Saving to Disk and Interoperability
+
+Both zstd and pcodec compressed objects can be saved to disk and later read back into R. This allows for efficient storage and sharing of numeric data.
+
+```{r}
+z_path <- tempfile(fileext = ".zstd")
+p_path <- tempfile(fileext = ".pco")
+
+writeBin(z, z_path)
+writeBin(p, p_path)
+
+z_disk <- readBin(z_path, "raw", n = file.info(z_path)$size)
+p_disk <- readBin(p_path, "raw", n = file.info(p_path)$size)
+
+identical(readBin(memDecompress(z_disk), "integer", n = length(a)), a)
+identical(pco_decompress(p_disk, n = length(a)), a)
+```
+
+These `.zstd` and `.pco` files can be read back into R, as shown above, or read in other programming environments that support zstd and pcodec compression, respectively.
+
+## Session info
+
+```{r}
+sessionInfo()
+```
