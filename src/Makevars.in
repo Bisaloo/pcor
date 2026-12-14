@@ -3,10 +3,10 @@ TARGET = @TARGET@
 VENDORING = @VENDORING@
 OFFLINE_OPTION = @OFFLINE_OPTION@
 
-PCO_DIR = ./pcodec-1.1.0
+PCO_DIR = ./pco_c
 LIBDIR = $(PCO_DIR)/target/$(TARGET)/release
 STATLIB = $(LIBDIR)/libcpcodec.a
-PKG_CPPFLAGS = -I$(PCO_DIR)/pco_c/include
+PKG_CPPFLAGS = -I$(PCO_DIR)/include
 # Link the static archive by full path so the C API symbols are baked into
 # pcor.so (cargo also emits a cdylib; -lcpcodec would pick that up instead).
 PKG_LIBS = $(STATLIB) -lpthread -ldl -lm -lgcc_s @ADDITIONAL_PKG_LIBS@
@@ -32,11 +32,11 @@ $(STATLIB):
 	export CC="$(CC)" && \
 	export CFLAGS="$(CFLAGS) -fno-lto" && \
 	if [ "$(TARGET)" != "wasm32-unknown-emscripten" ]; then \
-	  @BEFORE_CARGO_BUILD@ cd $(PCO_DIR) && cargo build --jobs 1 --lib --release --package cpcodec $(OFFLINE_OPTION); \
+	  @BEFORE_CARGO_BUILD@ cd $(PCO_DIR) && cargo build --jobs 1 --lib --release $(OFFLINE_OPTION); \
 	else \
 	  export CARGO_PROFILE_RELEASE_PANIC="abort" && \
 	  export RUSTFLAGS="$(RUSTFLAGS) -Zdefault-visibility=hidden" && \
-	  @BEFORE_CARGO_BUILD@ cd $(PCO_DIR) && cargo +nightly build --lib --release --package cpcodec --target $(TARGET) -Zbuild-std=panic_abort,std $(OFFLINE_OPTION); \
+	  @BEFORE_CARGO_BUILD@ cd $(PCO_DIR) && cargo +nightly build --lib --release --target $(TARGET) -Zbuild-std=panic_abort,std $(OFFLINE_OPTION); \
 	fi
 
 clean_intermediate: $(SHLIB)

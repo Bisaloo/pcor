@@ -1,6 +1,6 @@
 #!/bin/sh -e
 
-cd "$(dirname "$0")/pcodec-1.1.0"
+cd "$(dirname "$0")/pco_c"
 
 cargo vendor
 

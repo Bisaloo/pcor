@@ -2,14 +2,14 @@
 .Rhistory
 .RData
 .Ruserdata
-src/pcodec-1.1.0/target/
-src/pcodec-1.1.0/.cargo-ok
+src/pco_c/target/
+src/pco_c/.cargo-ok
 src/*.o
 src/*.so
 src/Makevars.done
 src/Makevars.win
 src/Makevars
 src/.cargo/
-src/pcodec-1.1.0/vendor/
+src/pco_c/vendor/
 inst/doc
 **/.quarto/

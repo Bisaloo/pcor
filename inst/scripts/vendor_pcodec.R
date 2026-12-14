@@ -4,20 +4,28 @@ download.file(
   tf,
   mode = "wb"
 )
-untar(
-  tf,
-  files = file.path(
-    "pcodec-1.1.0",
-    c(
-      "pco_c/include",
-      "pco_c/src",
-      "pco_c/Cargo.toml",
-      "pco_c/cbindgen.toml",
-      "pco_c/README.md",
-      "pco_c/run_cbindgen.sh",
-      "Cargo.toml",
-      "LICENSE"
-    )
-  ),
-  exdir = "src"
+
+# Extract upstream into a temp dir, then copy out just the pieces we keep
+# (the C FFI crate and the license) under src/pco_c.
+tdir <- tempfile("pcodec-")
+untar(tf, exdir = tdir)
+
+dir.create("src/pco_c", showWarnings = FALSE)
+to_copy <- c(
+  "pco_c/include",
+  "pco_c/src",
+  "pco_c/Cargo.toml",
+  "pco_c/cbindgen.toml",
+  "pco_c/README.md",
+  "pco_c/run_cbindgen.sh",
+  "LICENSE"
 )
+for (f in to_copy) {
+  file.copy(
+    file.path(file.path(tdir, "pcodec-1.1.0"), f),
+    "src/pco_c/",
+    recursive = TRUE
+  )
+}
+
+unlink(tdir, recursive = TRUE)
