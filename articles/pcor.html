@@ -32,6 +32,7 @@
       <ul class="navbar-nav me-auto">
 <li class="active nav-item"><a class="nav-link" href="../articles/pcor.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -130,11 +131,26 @@
 <span><span class="co">#&gt; # A tibble: 2 × 6</span></span>
 <span><span class="co">#&gt;   expression      min   median `itr/sec` mem_alloc `gc/sec`</span></span>
 <span><span class="co">#&gt;   &lt;bch:expr&gt; &lt;bch:tm&gt; &lt;bch:tm&gt;     &lt;dbl&gt; &lt;bch:byt&gt;    &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 pco          14.1ms   14.5ms      67.9    8.82MB     32.0</span></span>
-<span><span class="co">#&gt; 2 mem          25.4ms   26.4ms      37.2   20.73MB    126.</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 pco          17.2ms   17.5ms      55.9    8.82MB     26.3</span></span>
+<span><span class="co">#&gt; 2 mem          34.1ms   35.4ms      27.7   20.73MB     93.5</span></span></code></pre></div>
 </div>
 <p>We see that pcodec is generally faster than the base R approach using zstd compression for a roundtrip of compression and decompression.</p>
 <p>Overall, on this example, we observe that pcodec is both more space-efficient and faster for compression and decompression of numeric vectors compared to the base R approach using zstd compression.</p>
+<div>
+<blockquote>
+<p><strong>Customizing the Compression Level</strong></p>
+<p>Both <code><a href="https://rdrr.io/r/base/memCompress.html" class="external-link">memCompress()</a></code> and <code><a href="../reference/pco_compress.html">pco_compress()</a></code> allow for customizing the compression level, via the <code>level</code> argument. Lower values typically result in faster compression with larger output, while higher values result in slower compression with smaller output.</p>
+</blockquote>
+</div>
+</section><section class="level2"><h2 id="how-does-pcodec-work">How Does ‘pcodec’ Work?<a class="anchor" aria-label="anchor" href="#how-does-pcodec-work"></a>
+</h2>
+<p>But how does pcodec perform so well, when zstd is often considered one of the most efficient general-purpose compression algorithms?</p>
+<p>The answer is visisble from the code above:</p>
+<ul>
+<li>pcodec encodes directly the numeric data (no need to <code><a href="https://rdrr.io/r/base/raw.html" class="external-link">as.raw()</a></code> or <code><a href="https://rdrr.io/r/base/readBin.html" class="external-link">writeBin()</a></code>)</li>
+<li>zstd requires converting the numeric data to raw bytes first (via <code><a href="https://rdrr.io/r/base/readBin.html" class="external-link">writeBin()</a></code>)</li>
+</ul>
+<p>So it appears that zstd is more flexible and can be used in more context (e.g., strings), while pcodec is highly specialized and fully leverages the structure of numeric data for efficient compression.</p>
 </section><section class="level2"><h2 id="saving-to-disk-and-interoperability">Saving to Disk and Interoperability<a class="anchor" aria-label="anchor" href="#saving-to-disk-and-interoperability"></a>
 </h2>
 <p>Both zstd and pcodec compressed objects can be saved to disk and later read back into R. This allows for efficient storage and sharing of numeric data.</p>

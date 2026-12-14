@@ -1,7 +1,9 @@
 # pcor: Efficient Compression and Decompression of Numeric Vectors via the 'pcodec' Library
 
 Wraps the 'pcodec' library and exposes functions to efficiently compress
-and decompress numeric vectors using the 'pcodec' library.
+and decompress numeric vectors using the 'pcodec' library. The algorithm
+is described in Loncaric, Jeppesen, and Zinberg (2025)
+[arXiv:2502.06112v2](https://arxiv.org/abs/2502.06112v2).
 
 ## Author
 

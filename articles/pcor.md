@@ -99,8 +99,8 @@ bench::mark(
 #> # A tibble: 2 × 6
 #>   expression      min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr> <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 pco          14.1ms   14.5ms      67.9    8.82MB     32.0
-#> 2 mem          25.4ms   26.4ms      37.2   20.73MB    126.
+#> 1 pco          17.2ms   17.5ms      55.9    8.82MB     26.3
+#> 2 mem          34.1ms   35.4ms      27.7   20.73MB     93.5
 ```
 
 We see that pcodec is generally faster than the base R approach using
@@ -109,6 +109,32 @@ zstd compression for a roundtrip of compression and decompression.
 Overall, on this example, we observe that pcodec is both more
 space-efficient and faster for compression and decompression of numeric
 vectors compared to the base R approach using zstd compression.
+
+> **Customizing the Compression Level**
+>
+> Both [`memCompress()`](https://rdrr.io/r/base/memCompress.html) and
+> [`pco_compress()`](https://hugogruson.fr/pcor/reference/pco_compress.md)
+> allow for customizing the compression level, via the `level` argument.
+> Lower values typically result in faster compression with larger
+> output, while higher values result in slower compression with smaller
+> output.
+
+## How Does ‘pcodec’ Work?
+
+But how does pcodec perform so well, when zstd is often considered one
+of the most efficient general-purpose compression algorithms?
+
+The answer is visisble from the code above:
+
+- pcodec encodes directly the numeric data (no need to
+  [`as.raw()`](https://rdrr.io/r/base/raw.html) or
+  [`writeBin()`](https://rdrr.io/r/base/readBin.html))
+- zstd requires converting the numeric data to raw bytes first (via
+  [`writeBin()`](https://rdrr.io/r/base/readBin.html))
+
+So it appears that zstd is more flexible and can be used in more context
+(e.g., strings), while pcodec is highly specialized and fully leverages
+the structure of numeric data for efficient compression.
 
 ## Saving to Disk and Interoperability
 
