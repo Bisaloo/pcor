@@ -18,6 +18,8 @@ Suggests:
     bench,
     quarto,
     testthat (>= 3.0.0)
+BugReports: https://github.com/Bisaloo/pcor/issues
+URL: https://hugogruson.fr/pcor/, https://github.com/Bisaloo/pcor
 SystemRequirements: Cargo (Rust's package manager), rustc (>= 1.87)
 Config/testthat/edition: 3
 VignetteBuilder: quarto
