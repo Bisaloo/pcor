@@ -40,10 +40,9 @@ unsigned char pco_peek_dtype(const uint8_t *src, size_t len) {
     offset = 6;
   } else if (version == 2) {
     offset = 5;
-  } else if (version <= 1) {
-    return len < 7 ? 0 : src[6];
   } else {
-    return 0; // unknown standalone version
+    // version 0 or 1
+    return len < 7 ? 0 : src[6];
   }
 
   const unsigned int power = (src[offset] & 0x3Fu) + 1u;
