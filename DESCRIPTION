@@ -14,7 +14,6 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Suggests: 
     bench,
-    lobstr,
     quarto,
     testthat (>= 3.0.0)
 SystemRequirements: Cargo (Rust's package manager), rustc (>= 1.87)
