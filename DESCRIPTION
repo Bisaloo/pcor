@@ -6,7 +6,9 @@ Authors@R: c(
     person(given = "pcodec authors", role = "cph", comment = "Bundled pcodec library")
   )
 Description: Wraps the 'pcodec' library and exposes functions to efficiently
-    compress and decompress numeric vectors using the 'pcodec' library.
+    compress and decompress numeric vectors using the 'pcodec' library. The
+    algorithm is described in Loncaric, Jeppesen, and Zinberg (2025)
+    <arXiv:2502.06112v2>.
 License: MIT + file LICENSE
 Config/roxygen2/version: 8.1.2
 Encoding: UTF-8
