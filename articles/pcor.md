@@ -99,8 +99,8 @@ bench::mark(
 #> # A tibble: 2 × 6
 #>   expression      min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr> <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 pco          17.2ms   17.5ms      55.9    8.82MB     26.3
-#> 2 mem          34.1ms   35.4ms      27.7   20.73MB     93.5
+#> 1 pco          14.1ms   14.3ms      69.1    8.82MB     32.5
+#> 2 mem            22ms   22.8ms      43.3   20.73MB    146.
 ```
 
 We see that pcodec is generally faster than the base R approach using
