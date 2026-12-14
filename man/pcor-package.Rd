@@ -8,6 +8,15 @@
 \description{
 Wraps the 'pcodec' library and exposes functions to efficiently compress and decompress numeric vectors. The algorithm is described in Loncaric, Jeppesen, and Zinberg (2025) \doi{10.48550/arXiv.2502.06112}.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://hugogruson.fr/pcor/}
+  \item \url{https://github.com/Bisaloo/pcor}
+  \item Report bugs at \url{https://github.com/Bisaloo/pcor/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Hugo Gruson \email{hugo.gruson+R@normalesup.org} [copyright holder]
 
