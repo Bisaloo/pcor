@@ -6,7 +6,7 @@
 \alias{pcor-package}
 \title{pcor: Efficient Compression and Decompression of Numeric Vectors via the 'pcodec' Library}
 \description{
-Wraps the 'pcodec' library and exposes functions to efficiently compress and decompress numeric vectors using the 'pcodec' library. The algorithm is described in Loncaric, Jeppesen, and Zinberg (2025) \href{https://arxiv.org/abs/2502.06112v2}{arXiv:2502.06112v2}.
+Wraps the 'pcodec' library and exposes functions to efficiently compress and decompress numeric vectors using the 'pcodec' library. The algorithm is described in Loncaric, Jeppesen, and Zinberg (2025) \doi{10.48550/arXiv.2502.06112}.
 }
 \author{
 \strong{Maintainer}: Hugo Gruson \email{hugo.gruson+R@normalesup.org} [copyright holder]
