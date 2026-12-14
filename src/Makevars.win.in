@@ -4,7 +4,7 @@ TARGET_DIR = ./pco_c/target
 LIBDIR = $(TARGET_DIR)/$(TARGET)/@LIBDIR@
 STATLIB = $(LIBDIR)/libcpcodec.a
 PKG_CPPFLAGS = -I./pco_c/include
-PKG_LIBS = -L$(LIBDIR) -lcpcodec -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll
+PKG_LIBS = -L$(LIBDIR) -lcpcodec -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll -lsynchronization
 
 all: $(SHLIB) rust_clean
 
