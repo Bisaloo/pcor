@@ -13,3 +13,4 @@ src/.cargo/
 src/pco_c/vendor/
 inst/doc
 **/.quarto/
+docs
