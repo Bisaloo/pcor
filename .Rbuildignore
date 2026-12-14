@@ -5,3 +5,4 @@
 ^README\.qmd$
 ^vignettes/\.quarto$
 ^vignettes/*_files$
+^\.github$
