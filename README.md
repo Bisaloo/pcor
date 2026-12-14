@@ -6,6 +6,7 @@
 
 <!-- badges: start -->
 
+[![R-CMD-check](https://github.com/Bisaloo/pcor/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Bisaloo/pcor/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 The goal of pcor is to provide efficient roundtrip conversion of numeric
