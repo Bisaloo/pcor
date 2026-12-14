@@ -132,8 +132,8 @@
 <span><span class="co">#&gt; # A tibble: 2 × 6</span></span>
 <span><span class="co">#&gt;   expression      min   median `itr/sec` mem_alloc `gc/sec`</span></span>
 <span><span class="co">#&gt;   &lt;bch:expr&gt; &lt;bch:tm&gt; &lt;bch:tm&gt;     &lt;dbl&gt; &lt;bch:byt&gt;    &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 pco          17.2ms   17.4ms      56.0    8.82MB     26.3</span></span>
-<span><span class="co">#&gt; 2 mem            34ms   35.1ms      28.1   20.73MB     94.9</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 pco          14.2ms   14.5ms      67.7    8.82MB     31.9</span></span>
+<span><span class="co">#&gt; 2 mem          22.3ms   23.6ms      41.6   20.73MB    140.</span></span></code></pre></div>
 </div>
 <p>We see that pcodec is generally faster than the base R approach using zstd compression for a roundtrip of compression and decompression.</p>
 <p>Overall, on this example, we observe that pcodec is both more space-efficient and faster for compression and decompression of numeric vectors compared to the base R approach using zstd compression.</p>
