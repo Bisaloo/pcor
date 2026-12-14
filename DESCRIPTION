@@ -3,8 +3,7 @@ Title: Efficient Compression and Decompression of Numeric Vectors via the 'pcode
 Version: 0.0.0.9000
 Authors@R: c(
     person("Hugo", "Gruson", email = "hugo.gruson+R@normalesup.org", role = c("aut", "cre", "cph")),
-    person(given = "pcodec authors", role = "cph", comment = "Bundled pcodc library"),
-    person("Hiroaki", "Yutani", role = "ctb", comment = "Author of the build files copied from the string2path package")
+    person(given = "pcodec authors", role = "cph", comment = "Bundled pcodec library")
   )
 Description: Wraps the 'pcodec' library and exposes functions to efficiently
     compress and decompress numeric vectors using the 'pcodec' library.

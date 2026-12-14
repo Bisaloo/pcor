@@ -18,8 +18,7 @@ Authors:
 
 Other contributors:
 \itemize{
-  \item pcodec authors (Bundled pcodc library) [copyright holder]
-  \item Hiroaki Yutani (Author of the build files copied from the string2path package) [contributor]
+  \item pcodec authors (Bundled pcodec library) [copyright holder]
 }
 
 }
