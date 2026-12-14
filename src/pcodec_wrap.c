@@ -181,6 +181,9 @@ SEXP pco_compress(SEXP x, SEXP level) {
 
   SEXP out = PROTECT(allocVector(RAWSXP, (R_xlen_t)bound));
 
+  // Config has two elements:
+  // - level
+  // - max number of elements per page (0 lets pcodec decide)
   PcoChunkConfig config = {(unsigned int)INTEGER(level)[0], 0};
 
   size_t n_written = 0;
