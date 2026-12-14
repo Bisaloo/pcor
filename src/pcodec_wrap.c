@@ -240,6 +240,8 @@ SEXP pco_decompress(SEXP compressed, SEXP n) {
 
   if (!native) {
     out = convert(buf, n_elem, di);
+    PROTECT(out);
+    n_protect++;
   }
   out = Rf_xlengthgets(out, (R_xlen_t)n_elem);
 
