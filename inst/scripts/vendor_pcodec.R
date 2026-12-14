@@ -6,7 +6,9 @@ download.file(
 )
 
 # Extract upstream into a temp dir, then copy out just the pieces we keep
-# (the C FFI crate and the license) under src/pco_c.
+# (the C FFI crate and the license) under src/pco_c. After this, hand-tune
+# src/pco_c/Cargo.toml: replace the upstream `workspace = true` dependencies
+# with standalone, exactly-pinned versions.
 tdir <- tempfile("pcodec-")
 untar(tf, exdir = tdir)
 
@@ -24,7 +26,8 @@ for (f in to_copy) {
   file.copy(
     file.path(file.path(tdir, "pcodec-1.1.0"), f),
     "src/pco_c/",
-    recursive = TRUE
+    recursive = TRUE,
+    overwrite = TRUE
   )
 }
 

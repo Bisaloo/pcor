@@ -8,6 +8,6 @@ name = "cpcodec"
 crate-type = ["cdylib", "staticlib"]
 
 [dependencies]
-half = { workspace = true, features = ["std"] }
-libc = { workspace = true }
-pco = { workspace = true }
+half = { version = "2.7.1", features = ["std"] }
+libc = "0.2.191"
+pco = "1.1.0"
