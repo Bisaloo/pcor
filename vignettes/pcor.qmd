@@ -25,7 +25,7 @@ For this, we generate a large numeric vector of random integers, with some repea
 
 ```{r}
 set.seed(20261212)
-a <- sample(1:1000, 1e6, replace = T)
+a <- sample(1:1000, 1e6, replace = TRUE)
 ```
 
 The base R approach to compress this vector would be to first convert it to a raw vector using `writeBin()` and then compress it using `memCompress()`:
@@ -72,10 +72,10 @@ bench::mark(
   pco = pco_decompress(pco_compress(a), n = length(a)),
   mem = readBin(
     memDecompress(memCompress(writeBin(a, raw()), "zstd")),
-    "integer", 
+    "integer",
     n = length(a)
   ),
-  iterations = 1e2
+  iterations = 100L
 )
 ```
 

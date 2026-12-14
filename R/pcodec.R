@@ -18,7 +18,7 @@ pco_compress <- function(x, level = 8L) {
   if (!is.integer(level) || length(level) != 1L || level < 0L || level > 12L) {
     stop("level must be a single integer from 0 to 12", call. = FALSE)
   }
-  .Call("pcodec_compress", x, level)
+  .Call(pcodec_compress, x, level)
 }
 
 #' Decompress bytes produced by [pco_compress()]
@@ -42,5 +42,5 @@ pco_decompress <- function(compressed, n = 1L) {
   if (!is.raw(compressed)) {
     stop("compressed must be raw", call. = FALSE)
   }
-  .Call("pcodec_decompress", compressed, as.integer(n))
+  .Call(pcodec_decompress, compressed, as.integer(n))
 }
