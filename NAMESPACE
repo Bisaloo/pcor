@@ -2,4 +2,4 @@
 
 export(pco_compress)
 export(pco_decompress)
-useDynLib(rpco, .registration = TRUE)
+useDynLib(pcor, .registration = TRUE)

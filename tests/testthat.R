@@ -1,4 +1,4 @@
 library(testthat)
-library(rpco)
+library(pcor)
 
-test_check("rpco")
+test_check("pcor")

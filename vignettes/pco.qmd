@@ -12,7 +12,7 @@ knitr:
 
 ```{r}
 #| label: setup
-library(rpco)
+library(pcor)
 ```
 
 ### As a replacement from `memCompress()` / `memDecompress()`

@@ -2,7 +2,7 @@
 "_PACKAGE"
 
 ## usethis namespace: start
-#' @useDynLib rpco, .registration = TRUE
+#' @useDynLib pcor, .registration = TRUE
 ## usethis namespace: end
 
 ## mockable bindings: start

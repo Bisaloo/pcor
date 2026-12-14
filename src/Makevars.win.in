@@ -12,7 +12,7 @@ LIBDIR = $(PCO_DIR)/target/$(TARGET)/release
 STATLIB = $(LIBDIR)/libcpcodec.a
 PKG_CPPFLAGS = -I$(PCO_DIR)/pco_c/include
 # Link the static archive by full path so the C API symbols are baked into
-# rpco.dll (cargo also emits a cdylib; -lcpcodec would pick that up instead).
+# pcor.dll (cargo also emits a cdylib; -lcpcodec would pick that up instead).
 PKG_LIBS = $(STATLIB) -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll
 
 all: $(SHLIB) clean_intermediate

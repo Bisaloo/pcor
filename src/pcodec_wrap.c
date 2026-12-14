@@ -4,7 +4,7 @@
 
 #include "cpcodec.h"
 
-/* rpcodec's own archive inspection (not part of the vendored pcodec);
+/* pcordec's own archive inspection (not part of the vendored pcodec);
  * see pco_peek.c, compiled alongside this file. */
 unsigned char pco_peek_dtype(const uint8_t *compressed, size_t len);
 
@@ -250,7 +250,7 @@ static const R_CallMethodDef callMethods[] = {
   {NULL, NULL, 0}
 };
 
-void R_init_rpco(DllInfo *dll) {
+void R_init_pcor(DllInfo *dll) {
   R_registerRoutines(dll, NULL, callMethods, NULL, NULL);
   R_useDynamicSymbols(dll, FALSE);
 }

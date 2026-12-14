@@ -2,24 +2,24 @@
 
 <!-- README.md is generated from README.qmd. Please edit that file -->
 
-# rpco
+# pcor
 
 <!-- badges: start -->
 
 <!-- badges: end -->
 
-The goal of rpco is to provide efficient roundtrip conversion of numeric
+The goal of pcor is to provide efficient roundtrip conversion of numeric
 vectors to compressed raw vectors, via the ‘pcodec’ Rust crate.
 
 ## Installation
 
-You can install the development version of rpco like so:
+You can install the development version of pcor like so:
 
 ``` r
 if (!requireNamespace("pak", quietly = TRUE)) {
   install.packages("pak")
 }
-pak::pak("Bisaloo/rpco")
+pak::pak("Bisaloo/pcor")
 ```
 
 ## Example
@@ -30,7 +30,7 @@ This package provides two functions:
 - `pco_decompress()`: decompression of compressed raw vectors
 
 ``` r
-library(rpco)
+library(pcor)
 x <- c(3L, 5L, 2L, 10L, 15L)
 comp <- pco_compress(x)
 is.raw(comp)
