@@ -23,7 +23,6 @@ pco_compress <- function(x, level = 8L) {
 
 #' Decompress bytes produced by [pco_compress()]
 #'
-#'
 #' @param compressed A raw vector from [pco_compress()], or any standalone
 #'   pco archive.
 #' @param n numeric. The (maximal) number of records to be read. You can use an
@@ -31,6 +30,7 @@ pco_compress <- function(x, level = 8L) {
 #'
 #' @returns An R `integer` vector of length `n` when the origin data was
 #'   of int type AND fits R's 32-bit integers. Otherwise a `double` vector.
+#'
 #' @export
 #'
 #' @examples
