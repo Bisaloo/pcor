@@ -1,5 +1,5 @@
 # Changelog
 
-## pcor (development version)
+## pcor 0.1.0
 
 - Initial CRAN submission.

@@ -10,11 +10,11 @@
 ## Citation
 
 Gruson H (2026). *pcor: Efficient Compression and Decompression of
-Numeric Vectors via the 'pcodec' Library*. R package version 0.0.0.9000.
+Numeric Vectors via the 'pcodec' Library*. R package version 0.1.0.
 
     @Manual{,
       title = {pcor: Efficient Compression and Decompression of Numeric Vectors via the 'pcodec' Library},
       author = {Hugo Gruson},
       year = {2026},
-      note = {R package version 0.0.0.9000},
+      note = {R package version 0.1.0},
     }
