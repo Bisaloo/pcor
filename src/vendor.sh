@@ -22,6 +22,6 @@ echo
 echo
 echo "#############################################"
 echo "#                                           #"
-echo "#  UPDATE src/cargo_vendor_config.toml !!!  #"
+echo "#  UPDATE src/pco_c/vendor-config.toml !!!  #"
 echo "#                                           #"
 echo "#############################################"

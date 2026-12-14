@@ -5,7 +5,13 @@ edition = "2021"
 
 [lib]
 name = "cpcodec"
-crate-type = ["cdylib", "staticlib"]
+# staticlib only: a cdylib alongside it would be picked up by -lcpcodec and
+# link a shared library instead of baking the C API into pcor.so.
+crate-type = ["staticlib"]
+
+[profile.release]
+lto = true
+codegen-units = 1
 
 [dependencies]
 half = { version = "2.7.1", features = ["std"] }

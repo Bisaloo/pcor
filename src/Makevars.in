@@ -1,48 +1,49 @@
-TARGET = @TARGET@
-
-VENDORING = @VENDORING@
-OFFLINE_OPTION = @OFFLINE_OPTION@
-
-PCO_DIR = ./pco_c
-LIBDIR = $(PCO_DIR)/target/$(TARGET)/release
+TARGET_DIR = ./pco_c/target
+LIBDIR = $(TARGET_DIR)/@LIBDIR@
 STATLIB = $(LIBDIR)/libcpcodec.a
-PKG_CPPFLAGS = -I$(PCO_DIR)/include
-# Link the static archive by full path so the C API symbols are baked into
-# pcor.so (cargo also emits a cdylib; -lcpcodec would pick that up instead).
-PKG_LIBS = $(STATLIB) -lpthread -ldl -lm -lgcc_s @ADDITIONAL_PKG_LIBS@
+PKG_CPPFLAGS = -I./pco_c/include
+PKG_LIBS = -L$(LIBDIR) -lcpcodec
 
-all: $(SHLIB) clean_intermediate
+all: $(SHLIB) rust_clean
+
+.PHONY: $(STATLIB)
 
 $(SHLIB): $(STATLIB)
 
+CARGOTMP = $(CURDIR)/.cargo
+VENDOR_DIR = $(CURDIR)/vendor
+
+
+# RUSTFLAGS appends --print=native-static-libs so the native static libs
+# required by the Rust std are passed to the linker.
+#
+# CRAN note: Cargo and Rustc versions are reported during
+# configure via tools/msrv.R.
+#
+# If a vendor directory exists, it is used for offline compilation. Otherwise
+# if vendor.tar.xz exists, it is unpacked and used for offline compilation.
 $(STATLIB):
-	# vendoring (Note: to avoid NOTE of "Found the following hidden files and
-	# directories", .cargo needs to be created here)
-	if [ "$(VENDORING)" = "yes" ]; then \
-	  $(TAR) --extract --xz -f $(PCO_DIR)/vendor.tar.xz -C $(PCO_DIR) && \
-	    mkdir -p $(PCO_DIR)/.cargo && \
-	    cp ./cargo_vendor_config.toml $(PCO_DIR)/.cargo/config.toml; \
+
+	if [ -d ./vendor ]; then \
+		echo "=== Using offline vendor directory ==="; \
+		mkdir -p $(CARGOTMP) && \
+		cp pco_c/vendor-config.toml $(CARGOTMP)/config.toml; \
+	elif [ -f ./pco_c/vendor.tar.xz ]; then \
+		echo "=== Using offline vendor tarball ==="; \
+		tar xf pco_c/vendor.tar.xz && \
+		mkdir -p $(CARGOTMP) && \
+		cp pco_c/vendor-config.toml $(CARGOTMP)/config.toml; \
 	fi
 
-# Note: -fno-lto is appended to CFLAGS to override any -flto* injected by R
-# (e.g. the gcc-SAN builder uses -flto=10). The cc crate compiles savvy's
-# unwind_protect_wrapper.c with these CFLAGS and archives the result with
-# plain `ar`, which doesn't record GCC LTO symbols, leaving
-# unwind_protect_impl undefined at dyn.load time.
-	export CC="$(CC)" && \
-	export CFLAGS="$(CFLAGS) -fno-lto" && \
-	if [ "$(TARGET)" != "wasm32-unknown-emscripten" ]; then \
-	  @BEFORE_CARGO_BUILD@ cd $(PCO_DIR) && cargo build --jobs 1 --lib --release $(OFFLINE_OPTION); \
-	else \
-	  export CARGO_PROFILE_RELEASE_PANIC="abort" && \
-	  export RUSTFLAGS="$(RUSTFLAGS) -Zdefault-visibility=hidden" && \
-	  @BEFORE_CARGO_BUILD@ cd $(PCO_DIR) && cargo +nightly build --lib --release --target $(TARGET) -Zbuild-std=panic_abort,std $(OFFLINE_OPTION); \
-	fi
+	export CARGO_HOME=$(CARGOTMP) && \
+	export PATH="$(PATH):$(HOME)/.cargo/bin" && \
+	@PANIC_EXPORTS@RUSTFLAGS="$(RUSTFLAGS) --print=native-static-libs" cargo build @CRAN_FLAGS@ --lib @PROFILE@ --manifest-path=./pco_c/Cargo.toml --target-dir $(TARGET_DIR) @TARGET@
 
-clean_intermediate: $(SHLIB)
-	rm -Rf $(STATLIB) $(PCO_DIR)/.cargo
+	# Always clean up CARGOTMP
+	rm -Rf $(CARGOTMP);
+
+rust_clean: $(SHLIB)
+	rm -Rf $(CARGOTMP) $(VENDOR_DIR) @CLEAN_TARGET@
 
 clean:
-	rm -Rf $(SHLIB) $(OBJECTS) $(STATLIB) $(PCO_DIR)/.cargo $(PCO_DIR)/vendor $(PCO_DIR)/target
-
-.PHONY: all clean_intermediate clean
+	rm -Rf $(SHLIB) $(STATLIB) $(OBJECTS) $(TARGET_DIR) $(VENDOR_DIR)
