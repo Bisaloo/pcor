@@ -25,3 +25,10 @@ test_that("NAs are rejected", {
   expect_error(pco_compress(c(1L, NA_integer_)))
   expect_error(pco_compress(c(1.5, NA_real_)))
 })
+
+test_that("large n are truncated correctly", {
+  x <- rep(1:10, 1e3)
+  z <- pco_compress(x)
+  expect_true(length(z) < length(x))
+  expect_identical(pco_decompress(z, length(x) + 100), x)
+})
